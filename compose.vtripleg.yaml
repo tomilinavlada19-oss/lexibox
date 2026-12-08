@@ -1,0 +1,18 @@
+name: lexibox-vtripleg
+services:
+  app:
+    image: "${LEXIBOX_DOCKER_IMAGE:-vtripleg:latest}"
+    pull_policy: never
+    container_name: lexibox-vtripleg
+    user: "0:0"
+    init: true
+    entrypoint: ["/bin/sh", "/workspace/docker/vtripleg.sh"]
+    ports:
+      - "127.0.0.1:${LEXIBOX_PORT:-6080}:6080"
+    environment:
+      TZ: "${LEXIBOX_TZ:-Europe/Moscow}"
+    volumes:
+      - .:/workspace:ro
+      - cards:/data
+volumes:
+  cards:

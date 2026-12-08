@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:6080:6080"
+    environment:
+      TZ: "${LEXIBOX_TZ:-Europe/Moscow}"
+    volumes:
+      - cards:/data
+volumes:
+  cards:
