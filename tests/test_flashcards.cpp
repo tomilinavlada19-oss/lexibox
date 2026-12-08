@@ -2,7 +2,7 @@
 
 #include <QDir>
 #include <QFile>
-#include <QTemporaryDir>
+#include "test_directory.h"
 #include <QtTest>
 
 namespace {
@@ -72,7 +72,7 @@ private slots:
 
     void persistenceAndRemoval()
     {
-        QTemporaryDir directory;
+        TestDirectory directory;
         QVERIFY(directory.isValid());
         const auto path = directory.filePath("data/cards.json");
         CardStore store(path);
@@ -100,7 +100,7 @@ private slots:
 
     void editResetsOnlyLearningText()
     {
-        QTemporaryDir directory;
+        TestDirectory directory;
         QVERIFY(directory.isValid());
         CardStore store(directory.filePath("cards.json"));
         QVERIFY(store.load().isEmpty());
@@ -120,7 +120,7 @@ private slots:
 
     void validation()
     {
-        QTemporaryDir directory;
+        TestDirectory directory;
         QVERIFY(directory.isValid());
         CardStore store(directory.filePath("cards.json"));
         QVERIFY(store.load().isEmpty());
@@ -135,7 +135,7 @@ private slots:
 
     void malformedStoreIsPreserved()
     {
-        QTemporaryDir directory;
+        TestDirectory directory;
         QVERIFY(directory.isValid());
         const auto path = directory.filePath("cards.json");
         const QByteArray invalid = R"({"version":1,"cards":[{"word":"incomplete"}]})";
@@ -152,7 +152,7 @@ private slots:
 
     void failedSaveDoesNotUpdateMemory()
     {
-        QTemporaryDir directory;
+        TestDirectory directory;
         QVERIFY(directory.isValid());
         QDir root(directory.path());
         QVERIFY(root.mkdir("data"));
@@ -177,7 +177,7 @@ private slots:
 
     void samplesDoNotDuplicate()
     {
-        QTemporaryDir directory;
+        TestDirectory directory;
         QVERIFY(directory.isValid());
         CardStore store(directory.filePath("cards.json"));
         QVERIFY(store.load().isEmpty());

@@ -1,13 +1,13 @@
 #include "mainwindow.h"
 
+#include <QApplication>
 #include <QDialog>
 #include <QLabel>
 #include <QLineEdit>
-#include <QLocale>
 #include <QPushButton>
 #include <QTabWidget>
 #include <QTableWidget>
-#include <QTemporaryDir>
+#include "test_directory.h"
 #include <QTimer>
 #include <QtTest>
 
@@ -17,7 +17,7 @@ class MainWindowTest : public QObject {
 private slots:
     void reviewFlow()
     {
-        QTemporaryDir directory;
+        TestDirectory directory;
         QVERIFY(directory.isValid());
         CardStore store(directory.filePath("cards.json"));
         const auto today = QDate::currentDate();
@@ -57,7 +57,7 @@ private slots:
 
     void dictionarySearchAndCreation()
     {
-        QTemporaryDir directory;
+        TestDirectory directory;
         QVERIFY(directory.isValid());
         CardStore store(directory.filePath("cards.json"));
         QVERIFY(store.load().isEmpty());
@@ -100,31 +100,6 @@ private slots:
         QCOMPARE(table->rowCount(), 6);
     }
 
-    void screenshots()
-    {
-        const auto path = qEnvironmentVariable("LEXIBOX_SCREENSHOTS");
-        if (path.isEmpty())
-            return;
-        QLocale::setDefault(QLocale(QLocale::Russian, QLocale::Russia));
-        QTemporaryDir directory;
-        QVERIFY(directory.isValid());
-        CardStore store(directory.filePath("cards.json"));
-        QVERIFY(store.load().isEmpty());
-        QVERIFY(store.addExamples(QDate::currentDate()).isEmpty());
-        MainWindow window(store);
-        window.show();
-        auto *tabs = window.findChild<QTabWidget *>("views");
-        auto *start = window.findChild<QPushButton *>("start");
-        auto *reveal = window.findChild<QPushButton *>("reveal");
-        QVERIFY(tabs && start && reveal);
-        QTest::mouseClick(start, Qt::LeftButton);
-        QTest::mouseClick(reveal, Qt::LeftButton);
-        QApplication::processEvents();
-        QVERIFY(window.grab().save(path + "/review.png"));
-        tabs->setCurrentIndex(1);
-        QApplication::processEvents();
-        QVERIFY(window.grab().save(path + "/library.png"));
-    }
 };
 
 QTEST_MAIN(MainWindowTest)
